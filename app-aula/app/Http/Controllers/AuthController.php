@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\DB;
 class AuthController extends Controller
 {
     public function login()
@@ -35,8 +35,14 @@ class AuthController extends Controller
         $password = $request->input('text_password');
 
 
-        echo $username . "<br>";
-        echo $password . "<br>";
+        //test databese connection
+        try{
+            DB::connection()->getPdo();
+            return "Conexão com o banco de dados realizada com sucesso.";
+        } catch (\PDOException $e) {
+            return "Erro na conexão com o banco de dados: " . $e->getMessage();
+        }
+        echo "FIM!";
     }
     public function logout()
     {
