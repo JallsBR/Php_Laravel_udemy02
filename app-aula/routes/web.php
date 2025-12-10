@@ -28,6 +28,7 @@ Route::middleware([CheckIsLogged::class])->group(function () {
     Route::get('/edit/{id}', [MainController::class, 'editNote'])->name('edit');
     Route::post('/editSubmit', [MainController::class, 'editNoteSubmit'])->name('editNoteSubmit');
     Route::get('/delete/{id}', [MainController::class, 'deleteNote'])->name('delete');
+    Route::get('deleteNoteConfirm/{id}', [MainController::class, 'deleteNoteConfirm'])->name('deleteConfirm');
 
 });
 

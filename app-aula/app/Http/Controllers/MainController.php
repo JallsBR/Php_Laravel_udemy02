@@ -20,7 +20,11 @@ class MainController extends Controller
         // load users notes
         $id = session('user.id');
         //$user = User::find($id)->toArray();
-        $notes = User::find($id)->notes->toArray();
+
+        $notes = User::find($id)
+                        ->notes
+                        ->whereNull('deleted_at')
+                        ->toArray();
 
         //teste
         //echo "<pre>";
@@ -83,10 +87,74 @@ class MainController extends Controller
         return view('edit_note', ['note' => $note]);
     }
 
+    public function editNoteSubmit(Request $request)
+    {
+        // validate request
+        $request->validate(
+            [
+            'text_title' => 'required||min:3|max:200',
+            'text_note' => 'required|min:3|max:3000',
+            ],
+            // custom error messages
+            [
+            'text_title.required' => 'O título é obrigatório',
+            'text_title.min' => 'O título deve ter no mínimo :min caracteres',
+            'text_title.max' => 'O título  deve ter no máximo :max caracteres',
+
+            'text_note.required' => 'A nota é obrigatória',
+            'text_nota.min' => 'A nota deve ter no mínimo :min caracteres',
+            'text_nota.max' => 'A nota deve ter no máximo :max caracteres',
+            ]
+        );
+        // check if note_id exist
+        if ($request->note_id == null) {
+            return redirect()->to('home');
+        }
+        // decrypt id
+        $id = $this->decryptId($request->note_id);
+
+        // load note
+        $note = Note::find($id);
+
+        // update note
+        $note->title = $request->text_title;
+        $note->text = $request->text_note;
+        $note->save();
+
+        // redirect to home
+        return redirect()->route('home');
+    }
+
     public function deleteNote($id)
     {
         $id = $this->decryptId($id);
-        echo "Main Controller - Delete Note Method - ID: " . $id;
+        // load note
+        $note = Note::find($id);
+        //show delete note view
+        return view('delete_note', ['note' => $note]);
+    }
+
+    public function deleteNoteConfirm($id)
+    {
+        $id = $this->decryptId($id);
+
+        $note = Note::find($id);
+
+        // hard delete note
+        //$note->delete();
+
+        // soft delete note
+        // $note->deleted_at = date('Y-m-d H:i:s');
+        // $note->save();
+
+        // soft delete in model
+        $note->delete();
+
+        // hard delete in model
+        //$note->forceDelete();
+
+        // redirect to home
+        return redirect()->route('home');
     }
 
     private function decryptId($id)
