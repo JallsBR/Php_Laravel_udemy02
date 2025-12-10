@@ -80,6 +80,9 @@ class MainController extends Controller
     public function editNote($id)
     {
         $id = $this->decryptId($id);
+        if ($id == null) {
+            return redirect()->route('home');
+        }
         // load note
         $note = Note::find($id);
 
@@ -107,12 +110,12 @@ class MainController extends Controller
             ]
         );
         // check if note_id exist
+
+        // decrypt id
+        $id = $this->decryptId($request->note_id);
         if ($request->note_id == null) {
             return redirect()->to('home');
         }
-        // decrypt id
-        $id = $this->decryptId($request->note_id);
-
         // load note
         $note = Note::find($id);
 
@@ -128,6 +131,9 @@ class MainController extends Controller
     public function deleteNote($id)
     {
         $id = $this->decryptId($id);
+        if ($id == null) {
+            return redirect()->route('home');
+        }
         // load note
         $note = Note::find($id);
         //show delete note view
@@ -137,6 +143,9 @@ class MainController extends Controller
     public function deleteNoteConfirm($id)
     {
         $id = $this->decryptId($id);
+        if ($id == null) {
+            return redirect()->route('home');
+        }
 
         $note = Note::find($id);
 
