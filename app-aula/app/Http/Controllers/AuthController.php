@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 class AuthController extends Controller
 {
     public function login()
@@ -34,18 +35,61 @@ class AuthController extends Controller
         $username = $request->input('text_username');
         $password = $request->input('text_password');
 
+        // get all users from database
+        //$users = User::all()->toArray();
 
-        //test databese connection
-        try{
-            DB::connection()->getPdo();
-            return "Conexão com o banco de dados realizada com sucesso.";
-        } catch (\PDOException $e) {
-            return "Erro na conexão com o banco de dados: " . $e->getMessage();
+        //$userModel = new User();
+        //$users = $userModel->all()->toArray();
+
+        // check if user exists in database
+        $user = User::where('username', $username)
+            ->where('deleted_at', NULL)
+            ->first();
+
+        if (!$user) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('loginError', 'Credenciais inválidas')
+                ->withInput();
         }
-        echo "FIM!";
+
+        // check password
+        if (!password_verify($password, $user->password)) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('loginError', 'Credenciais inválidas')
+                ->withInput();
+        }
+
+        // update last login
+        $user->last_login = date('Y-m-d H:i:s');
+        $user->save();
+
+        // login user
+        session([
+            'user' => [
+            'id' => $user->id,
+            'username' => $user->username,
+            ]
+
+        ]);
+
+        //test
+        //echo "Login realizado com sucesso";
+
+        return redirect()->to('/');
+
+
+
+
+
     }
     public function logout()
     {
-        return "Logout realizado com sucesso";
+        // logout user
+        session()->forget('user');
+        return redirect()->to('/login');
     }
 }

@@ -48,6 +48,14 @@
                             @endif
                             --}}
                         </form>
+                        {{-- Login inválido --}}
+                        @if(session('loginError'))
+                            <div class="alert alert-danger text-center">
+                                {{ session('loginError') }}
+                            </div>
+                        @endif
+
+
                     </div>
                 </div>
 
